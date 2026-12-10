@@ -15,6 +15,7 @@ interface SetupChartProps {
   ema20: ChartOverlayPoint[];
   ema50: ChartOverlayPoint[];
   setup: TradeSetup;
+  height?: number;
 }
 
 function getPriceFormat(price: number): {
@@ -45,6 +46,7 @@ export function SetupChart({
   ema20,
   ema50,
   setup,
+  height = 360,
 }: SetupChartProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
 
@@ -53,13 +55,24 @@ export function SetupChart({
     if (!el || candles.length === 0) return;
 
     const chart = createChart(el, {
-      width: el.clientWidth,
-      height: 360,
+      width: Math.max(el.clientWidth, 280),
+      height,
       layout: {
         background: { type: ColorType.Solid, color: "#0e1118" },
         textColor: "#94a3b8",
         fontFamily: "var(--font-mono), monospace",
         fontSize: 11,
+      },
+      handleScroll: {
+        mouseWheel: true,
+        pressedMouseMove: true,
+        horzTouchDrag: true,
+        vertTouchDrag: false,
+      },
+      handleScale: {
+        axisPressedMouseMove: true,
+        mouseWheel: true,
+        pinch: true,
       },
       grid: {
         vertLines: { color: "rgba(30, 41, 59, 0.45)" },
@@ -223,12 +236,12 @@ export function SetupChart({
       resizeObserver.disconnect();
       chart.remove();
     };
-  }, [candles, ema20, ema50, setup]);
+  }, [candles, ema20, ema50, setup, height]);
 
   return (
     <div className="rounded-xl border border-slate-800/80 bg-[#0e1118] overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-slate-800/70 text-xs">
-        <div className="flex items-center gap-3 text-slate-400">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 sm:px-4 py-2 border-b border-slate-800/70 text-xs">
+        <div className="flex items-center gap-2.5 text-slate-400">
           <span className="font-medium text-slate-200">
             Chart {setup.symbol} ({setup.timeframe.toUpperCase()})
           </span>
@@ -240,7 +253,7 @@ export function SetupChart({
           </span>
         </div>
         {setup.direction !== "WAIT" && (
-          <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
+          <div className="flex flex-wrap items-center gap-2.5 text-[11px] text-slate-400">
             <span className="text-sky-400">― Entry</span>
             <span className="text-emerald-400">┄ TP1 / TP2</span>
             <span className="text-rose-400">― SL</span>
@@ -248,7 +261,7 @@ export function SetupChart({
           </div>
         )}
       </div>
-      <div ref={containerRef} className="w-full h-[360px]" />
+      <div ref={containerRef} className="w-full" style={{ height }} />
     </div>
   );
 }

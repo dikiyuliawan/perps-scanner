@@ -10,6 +10,8 @@ import { getCandles, getTopVolumePerps } from "@/lib/market/exchange";
 import { analyzePerpSetup } from "@/lib/engine/probability";
 
 export const dynamic = "force-dynamic";
+export const preferredRegion = "sin1";
+export const maxDuration = 60;
 
 const VALID_TIMEFRAMES = new Set<Timeframe>(["15m", "1h", "4h"]);
 const VALID_EXCHANGES = new Set<ExchangePreference>([
@@ -105,7 +107,11 @@ export async function GET(request: NextRequest) {
       fallbackUsed,
     };
 
-    return NextResponse.json(payload);
+    return NextResponse.json(payload, {
+      headers: {
+        "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60",
+      },
+    });
   } catch (err) {
     const message =
       err instanceof Error ? err.message : "Terjadi kesalahan saat memindai pasar.";
